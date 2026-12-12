@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kunang-Kunang — Lantern Labyrinth</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: system-ui, "Segoe UI", Roboto, sans-serif;
+    background: radial-gradient(1100px 640px at 30% -10%, #16404a 0%, #081a20 55%, #051116 100%);
+    color: #e7f4f1;
+    min-height: 100vh;
+    padding: 9px 16px 8px;
+  }
+  #game-shell { max-width: 1248px; margin: 0 auto; }
+  #title-bar {
+    display: flex; align-items: center; gap: 18px; flex-wrap: wrap;
+    padding: 6px 14px; margin-bottom: 8px;
+    background: rgba(9, 34, 42, 0.88); border: 2px solid #2c6e4a; border-radius: 14px;
+  }
+  #game-title { font-size: 27px; font-weight: 900; letter-spacing: 0.4px; color: #fde68a; white-space: nowrap; }
+  #game-title .subtitle { color: #7dd3fc; font-size: 19px; }
+  #hud-strip { display: flex; gap: 10px; flex-wrap: wrap; margin-left: auto; }
+  .hud-chip {
+    background: #0b2a33; border: 1.5px solid #2f7d8c; border-radius: 10px;
+    padding: 4px 12px; text-align: center; min-width: 92px;
+  }
+  .hud-chip .hud-label { display: block; font-size: 10.5px; font-weight: 800; letter-spacing: 1.2px; color: #8fd8c8; }
+  .hud-chip .hud-value { display: block; font-size: 21px; font-weight: 900; color: #fff7d6; line-height: 1.15; }
+  #hud-time-chip { border-color: #f59e0b; }
+  #hud-steps-chip { border-color: #fb7185; }
+  #play-area { display: flex; gap: 12px; align-items: flex-start; }
+  #maze-wrap { position: relative; flex: 0 0 auto; }
+  #maze-canvas {
+    display: block; width: 896px; height: 588px; border-radius: 14px;
+    border: 3px solid #2c6e4a; box-shadow: 0 14px 38px rgba(0,0,0,0.55);
+    cursor: pointer; background: #0b2027;
+  }
+  #toast {
+    position: absolute; left: 50%; top: 16px; transform: translate(-50%, -8px);
+    background: rgba(8, 30, 38, 0.94); color: #fde68a; font-weight: 800; font-size: 17px;
+    padding: 8px 18px; border-radius: 999px; border: 2px solid #f59e0b;
+    opacity: 0; pointer-events: none; transition: opacity 0.18s, transform 0.18s; white-space: nowrap;
+  }
+  #toast.show { opacity: 1; transform: translate(-50%, 0); }
+  #toast.bad { color: #fecdd3; border-color: #fb7185; }
+  #toast.good { color: #bbf7d0; border-color: #4ade80; }
+  #finish-panel {
+    position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%) scale(0.94);
+    background: rgba(7, 28, 36, 0.96); border: 3px solid #ffd166; border-radius: 18px;
+    padding: 26px 40px; text-align: center; opacity: 0; pointer-events: none;
+    transition: opacity 0.22s, transform 0.22s; box-shadow: 0 22px 60px rgba(0,0,0,0.7);
+  }
+  #finish-panel.show { opacity: 1; transform: translate(-50%, -50%) scale(1); pointer-events: auto; }
+  #finish-title { font-size: 30px; font-weight: 900; color: #fde68a; }
+  #finish-stars { font-size: 46px; color: #ffd166; letter-spacing: 8px; line-height: 1.25; text-shadow: 0 0 18px rgba(255,209,102,0.65); }
+  #finish-stats { font-size: 17px; line-height: 1.55; color: #d7f0ea; margin-bottom: 16px; }
+  #finish-next {
+    font-size: 18px; font-weight: 900; padding: 11px 28px; border-radius: 999px;
+    border: 0; background: linear-gradient(180deg, #ffd166, #f59e0b); color: #4a2a02; cursor: pointer;
+  }
+  #finish-next:hover { filter: brightness(1.08); }
+  #side-panel { flex: 1 1 auto; min-width: 300px; display: flex; flex-direction: column; gap: 8px; }
+  .panel-card {
+    background: rgba(9, 34, 42, 0.88); border: 2px solid #24565f; border-radius: 14px; padding: 8px 12px;
+  }
+  #minimap-canvas { display: block; width: 100%; height: 196px; border-radius: 10px; background: #07181d; }
+  #level-heading { font-size: 18px; font-weight: 900; color: #fde68a; }
+  #level-lesson { font-size: 14.5px; color: #c9e8df; margin-top: 3px; line-height: 1.4; }
+  #level-buttons { display: flex; gap: 6px; margin-top: 9px; }
+  .level-button {
+    flex: 1; padding: 7px 0; font-size: 15px; font-weight: 900; border-radius: 9px; cursor: pointer;
+    background: #0b2a33; color: #a7e8d8; border: 1.5px solid #2f7d8c;
+  }
+  .level-button.active-level { background: #f59e0b; color: #3a2002; border-color: #ffd166; }
+  #run-details { display: grid; grid-template-columns: 1fr 1fr; gap: 5px 12px; font-size: 14.5px; }
+  #run-details b { color: #fff7d6; }
+  .tool-button {
+    display: block; width: 100%; text-align: left; margin-top: 6px; padding: 8px 13px;
+    font-size: 15.5px; font-weight: 800; border-radius: 10px; cursor: pointer;
+    background: linear-gradient(180deg, #14532d, #0f3d22); color: #dcfce7; border: 1.5px solid #4ade80;
+  }
+  .tool-button:hover:not(:disabled) { filter: brightness(1.18); }
+  .tool-button:disabled { opacity: 0.42; cursor: default; }
+  .tool-row { display: flex; gap: 7px; }
+  .tool-row .tool-button { flex: 1; text-align: center; background: #0b2a33; border-color: #2f7d8c; color: #bae6fd; }
+  #legend { font-size: 13px; line-height: 1.6; color: #c9e8df; }
+  #controls-bar {
+    margin-top: 8px; padding: 7px 14px; border-radius: 12px; text-align: center;
+    background: rgba(9, 34, 42, 0.88); border: 2px solid #24565f; font-size: 15px; color: #d7f0ea;
+  }
+  #controls-bar b { color: #fde68a; }
+</style>
+</head>
+<body>
+<div id="game-shell">
+  <header id="title-bar">
+    <div id="game-title">🏮 KUNANG-KUNANG <span class="subtitle">· Lantern Labyrinth</span></div>
+    <div id="hud-strip">
+      <div class="hud-chip" id="hud-time-chip"><span class="hud-label">⏱ TIME</span><span class="hud-value" id="hud-time">00:00</span></div>
+      <div class="hud-chip" id="hud-steps-chip"><span class="hud-label">👣 STEPS</span><span class="hud-value" id="hud-steps">0</span></div>
+      <div class="hud-chip"><span class="hud-label">✦ FIREFLIES</span><span class="hud-value" id="hud-fireflies">0 / 5</span></div>
+      <div class="hud-chip"><span class="hud-label">⭐ SCORE</span><span class="hud-value" id="hud-score">0</span></div>
+    </div>
+  </header>
+
+  <div id="play-area">
+    <div id="maze-wrap">
+      <canvas id="maze-canvas" width="896" height="588"></canvas>
+      <div id="toast"></div>
+      <div id="finish-panel">
+        <div id="finish-title">🏮 Level complete!</div>
+        <div id="finish-stars">★★★</div>
+        <div id="finish-stats"></div>
+        <button id="finish-next" type="button">Next level ▶</button>
+      </div>
+    </div>
+
+    <aside id="side-panel">
+      <div class="panel-card" id="minimap-card">
+        <canvas id="minimap-canvas" width="324" height="196"></canvas>
+      </div>
+      <div class="panel-card" id="level-card">
+        <div id="level-heading"><span id="hud-level">LEVEL 1 / 5</span> — <span id="hud-level-name">Firefly Garden</span></div>
+        <div id="level-lesson">Follow the fireflies. Reach the glowing EXIT gate.</div>
+        <div id="level-buttons">
+          <button class="level-button" type="button" data-level="1">1</button>
+          <button class="level-button" type="button" data-level="2">2</button>
+          <button class="level-button" type="button" data-level="3">3</button>
+          <button class="level-button" type="button" data-level="4">4</button>
+          <button class="level-button" type="button" data-level="5">5</button>
+        </div>
+      </div>
+      <div class="panel-card" id="tools-card">
+        <div id="run-details">
+          <span>🗝️ Keys: <b id="hud-keys">0 held</b></span>
+          <span>🗺️ <b id="hud-explored">0% mapped</b></span>
+        </div>
+        <button class="tool-button" id="tool-hint" type="button">🧵 Hint thread ×3&nbsp; [H]</button>
+        <button class="tool-button" id="tool-break" type="button">🧱 Break wall ×1&nbsp; [B]</button>
+        <div class="tool-row">
+          <button class="tool-button" id="tool-restart" type="button">↻ Restart [R]</button>
+          <button class="tool-button" id="tool-mute" type="button">🔊 Sound [M]</button>
+        </div>
+      </div>
+      <div class="panel-card" id="legend-card">
+        <div id="legend">
+          🚪 <b>EXIT</b> gate &nbsp;·&nbsp; 🗝️ brass key &nbsp;·&nbsp; 🔒 locked door<br>
+          🌵 thorn trap <b>+5s</b> &nbsp;·&nbsp; 🌀 portal pair &nbsp;·&nbsp; ✦ firefly <b>+60</b>
+        </div>
+      </div>
+    </aside>
+  </div>
+
+  <footer id="controls-bar">
+    <b>WASD / ←↑↓→</b> walk &nbsp;·&nbsp; <b>Click</b> a corridor to pathfind there &nbsp;·&nbsp; <b>Shift</b> sprint &nbsp;·&nbsp;
+    <b>H</b> hint thread &nbsp;·&nbsp; <b>B</b> break the wall you face &nbsp;·&nbsp; wrong turns cost steps, time &amp; stars!
+  </footer>
+</div>
+<script type="module" src="src/main.js"></script>
+</body>
+</html>
