@@ -33,6 +33,7 @@ export function grabHudElements() {
     fireflies: byId("hud-fireflies"),
     keys: byId("hud-keys"),
     lesson: byId("level-lesson"),
+    par: byId("level-par"),
     toast: byId("toast"),
     hintButton: byId("tool-hint"),
     breakButton: byId("tool-break"),
@@ -58,6 +59,8 @@ export function refreshHud(els, run) {
   els.keys.textContent = run.keysHeld + " held · " + run.doorsLeft + " door" + (run.doorsLeft === 1 ? "" : "s") + " left";
   els.explored.textContent = run.exploredPercent + "% mapped";
   els.lesson.textContent = run.level.lesson;
+  els.par.textContent = "⭐ Par: " + run.level.parSteps + " steps · " +
+    formatRunClock(run.level.parSeconds) + " — beat it with fireflies for 3 stars";
   els.hintButton.textContent = "🧵 Hint thread ×" + run.hintCharges + "  [H]";
   els.breakButton.textContent = "🧱 Break wall ×" + run.breakCharges + "  [B]";
   els.hintButton.disabled = run.hintCharges <= 0;

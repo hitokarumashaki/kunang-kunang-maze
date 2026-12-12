@@ -30,7 +30,7 @@ export function drawExploredMinimap(ctx, run, nowMs) {
         ctx.fillRect(px, py, cell, cell);
         continue;
       }
-      ctx.fillStyle = "#d9c58f";
+      ctx.fillStyle = "#ecd9a0";
       ctx.fillRect(px, py, cell, cell);
       const mazeCell = maze.cells[y * maze.cols + x];
       ctx.strokeStyle = "#37503c";
@@ -51,6 +51,21 @@ export function drawExploredMinimap(ctx, run, nowMs) {
     ctx.fill();
   };
 
+  // breadcrumb trail and the rose thread, so the map tells the run's story
+  for (const step of run.keeper.trail) dot(step.x, step.y, "rgba(180, 83, 9, 0.55)", 0.16);
+  if (run.hintPath && run.hintUntilMs > nowMs) {
+    ctx.strokeStyle = "#f43f5e";
+    ctx.lineWidth = Math.max(2, cell * 0.24);
+    ctx.lineCap = "round";
+    ctx.lineJoin = "round";
+    ctx.beginPath();
+    run.hintPath.forEach((c, i) => {
+      const px = originX + (c.x + 0.5) * cell;
+      const py = originY + (c.y + 0.5) * cell;
+      if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+    });
+    ctx.stroke();
+  }
   if (explored.has(cellKey(run.start.x, run.start.y))) dot(run.start.x, run.start.y, "#38bdf8", 0.3);
   for (const key of run.keys) {
     if (!key.got && explored.has(cellKey(key.x, key.y))) dot(key.x, key.y, "#f59e0b", 0.34);
@@ -66,6 +81,9 @@ export function drawExploredMinimap(ctx, run, nowMs) {
     ctx.fillText("EXIT", originX + (exit.x + 0.5) * cell, originY + (exit.y + 0.5) * cell);
   }
 
+  for (const moth of run.moths || []) {
+    if (explored.has(cellKey(moth.cellX, moth.cellY))) dot(moth.drawX, moth.drawY, "#a855f7", 0.36);
+  }
   const pulse = 0.34 + 0.1 * Math.sin(nowMs / 220);
   ctx.save();
   ctx.shadowColor = "#38bdf8";

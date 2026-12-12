@@ -18,6 +18,9 @@ import {
   scoreForRun, showFinishPanel, showToast, starRatingForRun,
 } from "./hud.js";
 import { createSoundBank } from "./audio.js";
+import {
+  createGloomMoths, mothTouchingKeeper, stunMothAfterTouch, updateGloomMoths,
+} from "./gloom-moths.js";
 import { bindKeyboardAndMouse } from "./input.js";
 
 const mazeCanvas = document.getElementById("maze-canvas");
@@ -141,6 +144,8 @@ function buildLevelRun(level) {
   const state = {
     level, maze, start, exit, solution, doors, keys, portals, traps, fireflies,
     keeper: createLanternKeeper(start),
+    moths: createGloomMoths(solution, level.moths || 0),
+    mothsHit: 0,
     explored: new Set(),
     exploredPercent: 0,
     steps: 0,
@@ -380,9 +385,9 @@ function updateHoverRoute(cell) {
 function stageScreenshotState(shot) {
   const plans = {
     1: { level: 3, fraction: 0.42, seconds: 83, extraSteps: 26, keyHeld: true, hint: true, score: 1240, flies: 3 },
-    2: { level: 4, fraction: 0.58, seconds: 124, extraSteps: 31, keyHeld: false, openDoor: true, hint: false, score: 2860, flies: 3 },
+    2: { level: 4, fraction: 0.62, seconds: 124, extraSteps: 31, keyHeld: false, openDoor: true, hint: true, score: 2860, flies: 4 },
     3: { level: 2, fraction: 1, seconds: 98, extraSteps: 9, keyHeld: false, openDoor: true, finish: true, score: 1180, flies: 5 },
-    4: { level: 5, fraction: 0.56, seconds: 147, extraSteps: 38, keyHeld: true, hint: true, score: 4310, flies: 4 },
+    4: { level: 5, fraction: 0.8, seconds: 147, extraSteps: 38, keyHeld: true, hint: true, score: 4310, flies: 6 },
   };
   const plan = plans[shot];
   if (!plan) return false;
@@ -392,21 +397,21 @@ function stageScreenshotState(shot) {
   const walked = run.solution.slice(0, Math.max(2, Math.floor(run.solution.length * plan.fraction)));
   for (const cell of walked) {
     rememberTrailCell(run.keeper, cell.x, cell.y);
-    revealAroundKeeper(run, cell.x, cell.y, 3);
+    revealAroundKeeper(run, cell.x, cell.y, 4);
     const fly = run.fireflies.find((f) => !f.got && f.x === cell.x && f.y === cell.y);
     if (fly) { fly.got = true; run.firefliesGot++; }
   }
   // a few wrong-turn branches explored too, so the map looks honestly earned
   const branchRandom = seededRandom(plan.level * 777 + 13);
-  for (let i = 0; i < walked.length; i += 4) {
+  for (let i = 0; i < walked.length; i += 3) {
     const cell = walked[i];
     let cursor = cell;
-    for (let hop = 0; hop < 4; hop++) {
+    for (let hop = 0; hop < 6; hop++) {
       const options = openNeighbours(run.maze, cursor.x, cursor.y);
       if (options.length === 0) break;
       cursor = options[Math.floor(branchRandom() * options.length)];
       rememberTrailCell(run.keeper, cursor.x, cursor.y);
-      revealAroundKeeper(run, cursor.x, cursor.y, 2);
+      revealAroundKeeper(run, cursor.x, cursor.y, 3);
     }
   }
   const resting = walked[walked.length - 1];
@@ -443,6 +448,18 @@ function stageScreenshotState(shot) {
     finishCurrentLevel();
   } else {
     announce(plan.hint ? "🧵 Follow the rose thread to the EXIT!" : "🏮 Your lantern lights the way — trust the map", "good", 600000);
+    // a firefly just gathered, and a gloom moth closing in: the run is alive
+    run.notices.push({ x: resting.x, y: resting.y, text: "+60 ✦", color: "#fde68a", bornMs: performance.now() + 600000 });
+    const moth = run.moths[0];
+    if (moth) {
+      const nearIndex = Math.min(run.solution.length - 2,
+        Math.max(2, Math.floor(run.solution.length * plan.fraction) + 5));
+      const perch = run.solution[nearIndex];
+      moth.drawX = perch.x;
+      moth.drawY = perch.y;
+      moth.cellX = perch.x;
+      moth.cellY = perch.y;
+    }
   }
   refreshHud(els, run);
   return true;
@@ -479,6 +496,19 @@ function gameLoop(nowMs) {
       run.elapsedSeconds += dt;
     }
     updateKeeperGlide(run.keeper, dt, onKeeperArrivesAtCell);
+    if (!run.frozenClock) updateGloomMoths(run.moths, dt, nowMs);
+    const touchingMoth = mothTouchingKeeper(run.moths, run.keeper, nowMs);
+    if (touchingMoth && !run.frozenClock) {
+      stunMothAfterTouch(touchingMoth, nowMs);
+      run.mothsHit++;
+      run.elapsedSeconds += 5;
+      run.score = Math.max(0, run.score - 40);
+      run.keeper.bumpShake = 1;
+      sounds.springTrap();
+      announce("🦋 Gloom moth! +5 seconds — shake it off!", "bad");
+      addFloatingNotice(run.keeper.cellX, run.keeper.cellY, "+5s 🦋", "#f0abfc");
+      refreshHud(els, run);
+    }
     if (!keeperIsGliding(run.keeper) && !run.finished) {
       if (run.keeper.routeQueue.length > 0) {
         const next = run.keeper.routeQueue[0];
