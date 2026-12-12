@@ -21,12 +21,16 @@ explorer's map fills in as you walk.
 
 1. **Firefly Garden** — learn the corridors, collect fireflies.
 2. **Brass Key Hedge** — a locked door blocks the way out; find its key.
-3. **Thorn and Portal** — thorn traps steal 5 seconds, violet portals swap your place.
-4. **Lantern Dark** — your lantern only lights a few steps; trust the map.
-5. **The Grand Kunang Maze** — two keys, two portals, one long night.
+3. **Thorn and Portal** — thorn traps steal 5 seconds, violet portals swap
+   your place, and a gloom moth patrols the true route.
+4. **Lantern Dark** — short lantern light, but the EXIT beacon glows through
+   the dark and explored corridors stay lit in memory.
+5. **The Grand Kunang Maze** — two keys, two portals, two gloom moths, one
+   long night.
 
 Wrong turns cost steps, time and stars: finish under par steps and par
-time with fireflies in hand for a three-star rating.
+time with fireflies in hand for a three-star rating. Gloom moths drift
+along the obvious route from level 3 — a touch steals 5 seconds.
 
 ## Running it
 
