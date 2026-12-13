@@ -24,13 +24,13 @@ export function cellCenterPx(layout, x, y) {
 }
 
 function drawGardenFloor(ctx, layout, maze) {
-  ctx.fillStyle = "#0b2027";
+  ctx.fillStyle = "#0e2a33";
   ctx.fillRect(0, 0, ctx.canvas.width, ctx.canvas.height);
   for (let y = 0; y < maze.rows; y++) {
     for (let x = 0; x < maze.cols; x++) {
       const px = layout.originX + x * layout.cell;
       const py = layout.originY + y * layout.cell;
-      ctx.fillStyle = (x + y) % 2 === 0 ? "#17404a" : "#143842";
+      ctx.fillStyle = (x + y) % 2 === 0 ? "#1e505e" : "#1a4653";
       ctx.fillRect(px, py, layout.cell, layout.cell);
     }
   }
@@ -86,12 +86,12 @@ function drawBreadcrumbTrail(ctx, layout, trail) {
 }
 
 function drawWallsAsHedges(ctx, layout, maze) {
-  const thick = Math.max(5, layout.cell * 0.22);
+  const thick = Math.max(5.5, layout.cell * 0.27);
   ctx.lineCap = "round";
   for (const pass of [
-    { color: "#1d4a35", width: thick + 3 },
-    { color: "#2c6e4a", width: thick },
-    { color: "#3f9e68", width: Math.max(2, thick * 0.38) },
+    { color: "#256b47", width: thick + 3 },
+    { color: "#35915f", width: thick },
+    { color: "#5cc984", width: Math.max(2.4, thick * 0.42) },
   ]) {
     ctx.strokeStyle = pass.color;
     ctx.lineWidth = pass.width;
@@ -166,8 +166,8 @@ export function drawExitGate(ctx, layout, exit, nowMs) {
     ctx.fill();
   }
   ctx.restore();
-  const w = layout.cell * 1.52;
-  const h = layout.cell * 1.12;
+  const w = layout.cell * 1.68;
+  const h = layout.cell * 1.24;
   ctx.fillStyle = "#7c4a12";
   ctx.strokeStyle = "#ffd166";
   ctx.lineWidth = 3;
@@ -180,7 +180,7 @@ export function drawExitGate(ctx, layout, exit, nowMs) {
   ctx.roundRect(px - w * 0.44, py - h * 0.34, w * 0.88, h * 0.68, layout.cell * 0.22);
   ctx.fill();
   ctx.fillStyle = "#5b3405";
-  ctx.font = "900 " + Math.max(13, layout.cell * 0.52) + "px system-ui, sans-serif";
+  ctx.font = "900 " + Math.max(14, layout.cell * 0.58) + "px system-ui, sans-serif";
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
   ctx.fillText("EXIT", px, py);
@@ -335,11 +335,11 @@ function drawHoverRoutePreview(ctx, layout, path) {
 export function drawLanternKeeper(ctx, layout, keeper, nowMs) {
   const shake = keeper.bumpShake > 0 ? Math.sin(nowMs / 24) * keeper.bumpShake * 4 : 0;
   const center = cellCenterPx(layout, keeper.drawX, keeper.drawY);
-  const px = Math.min(ctx.canvas.width - layout.cell * 0.55, Math.max(layout.cell * 0.55, center.px));
-  const py = Math.min(ctx.canvas.height - layout.cell * 0.55, Math.max(layout.cell * 0.55, center.py));
+  const px = Math.min(ctx.canvas.width - layout.cell * 0.66, Math.max(layout.cell * 0.66, center.px));
+  const py = Math.min(ctx.canvas.height - layout.cell * 0.66, Math.max(layout.cell * 0.66, center.py));
   const x = px + shake;
   const bob = Math.sin(nowMs / 210) * layout.cell * 0.035;
-  const glow = ctx.createRadialGradient(x, py, 2, x, py, layout.cell * 1.7);
+  const glow = ctx.createRadialGradient(x, py, 2, x, py, layout.cell * 2.0);
   glow.addColorStop(0, "rgba(255, 224, 138, 0.55)");
   glow.addColorStop(1, "rgba(255, 224, 138, 0)");
   ctx.fillStyle = glow;
@@ -363,7 +363,7 @@ export function drawLanternKeeper(ctx, layout, keeper, nowMs) {
   ctx.strokeStyle = "#082f49";
   ctx.lineWidth = 2.5;
   ctx.beginPath();
-  ctx.arc(x, py + bob + layout.cell * 0.1, layout.cell * 0.42, 0, Math.PI * 2);
+  ctx.arc(x, py + bob + layout.cell * 0.12, layout.cell * 0.52, 0, Math.PI * 2);
   ctx.fill();
   ctx.stroke();
   // rose scarf trailing behind the facing direction
@@ -380,7 +380,7 @@ export function drawLanternKeeper(ctx, layout, keeper, nowMs) {
   // face
   ctx.fillStyle = "#fde68a";
   ctx.beginPath();
-  ctx.arc(x, py + bob - layout.cell * 0.1, layout.cell * 0.26, 0, Math.PI * 2);
+  ctx.arc(x, py + bob - layout.cell * 0.12, layout.cell * 0.32, 0, Math.PI * 2);
   ctx.fill();
   ctx.stroke();
   // rosy cheeks
@@ -404,7 +404,7 @@ export function drawLanternKeeper(ctx, layout, keeper, nowMs) {
   // straw hat
   ctx.fillStyle = "#f59e0b";
   ctx.beginPath();
-  ctx.ellipse(x, py + bob - layout.cell * 0.32, layout.cell * 0.43, layout.cell * 0.16, 0, 0, Math.PI * 2);
+  ctx.ellipse(x, py + bob - layout.cell * 0.4, layout.cell * 0.54, layout.cell * 0.19, 0, 0, Math.PI * 2);
   ctx.fill();
   ctx.stroke();
   // held lantern
@@ -413,7 +413,7 @@ export function drawLanternKeeper(ctx, layout, keeper, nowMs) {
   ctx.save();
   ctx.shadowColor = "#fbbf24";
   ctx.shadowBlur = 18;
-  ctx.font = Math.max(18, layout.cell * 0.74) + "px system-ui, sans-serif";
+  ctx.font = Math.max(20, layout.cell * 0.92) + "px system-ui, sans-serif";
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
   ctx.fillText("🏮", lx, ly);
@@ -436,7 +436,7 @@ export function drawGloomMoth(ctx, layout, moth, nowMs) {
     ctx.lineWidth = 2;
     ctx.beginPath();
     ctx.ellipse(px + side * layout.cell * 0.34, py + hover - layout.cell * 0.1,
-      layout.cell * 0.36, layout.cell * (0.2 - Math.abs(flap) * 0.09), side * flap, 0, Math.PI * 2);
+      layout.cell * 0.43, layout.cell * (0.23 - Math.abs(flap) * 0.09), side * flap, 0, Math.PI * 2);
     ctx.fill();
     ctx.stroke();
     ctx.fillStyle = "rgba(240, 171, 252, 0.8)";
@@ -463,7 +463,7 @@ export function drawGloomMoth(ctx, layout, moth, nowMs) {
 function drawExploredMemory(ctx, layout, run) {
   // corridors already walked stay faintly lit in the keeper's memory,
   // so the dark level still shows a maze filling in as she explores
-  ctx.fillStyle = "rgba(217, 197, 143, 0.09)";
+  ctx.fillStyle = "rgba(217, 197, 143, 0.18)";
   for (const key of run.explored) {
     const [cx, cy] = key.split(",").map(Number);
     ctx.fillRect(layout.originX + cx * layout.cell, layout.originY + cy * layout.cell,
@@ -475,10 +475,10 @@ function drawLanternDarkness(ctx, layout, keeper, radiusCells) {
   if (!radiusCells) return;
   const { px, py } = cellCenterPx(layout, keeper.drawX, keeper.drawY);
   const radius = radiusCells * layout.cell;
-  const shade = ctx.createRadialGradient(px, py, radius * 0.45, px, py, radius);
+  const shade = ctx.createRadialGradient(px, py, radius * 0.55, px, py, radius);
   shade.addColorStop(0, "rgba(2, 6, 16, 0)");
-  shade.addColorStop(0.7, "rgba(2, 6, 16, 0.38)");
-  shade.addColorStop(1, "rgba(2, 6, 16, 0.76)");
+  shade.addColorStop(0.7, "rgba(2, 6, 16, 0.2)");
+  shade.addColorStop(1, "rgba(2, 6, 16, 0.5)");
   ctx.fillStyle = shade;
   ctx.fillRect(0, 0, ctx.canvas.width, ctx.canvas.height);
   // the exit gate still glimmers through the dark so it stays worth finding
@@ -524,6 +524,12 @@ export function drawMazeScene(ctx, run, nowMs) {
     // everything that glows stays findable through the dark: the EXIT
     // beacon, fireflies, keys, portals and the moths' violet wings
     drawExploredMemory(ctx, layout, run);
+    // hedge tops catch the moonlight: the whole maze stays readable
+    // through the dark, only dimmer than inside the lantern glow
+    ctx.save();
+    ctx.globalAlpha = 0.5;
+    drawWallsAsHedges(ctx, layout, run.maze);
+    ctx.restore();
     for (const pad of run.portals) drawPortalPad(ctx, layout, pad, nowMs);
     drawFireflies(ctx, layout, run.fireflies, nowMs);
     for (const key of run.keys) if (!key.got) drawBrassKey(ctx, layout, key, nowMs);

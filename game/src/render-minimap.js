@@ -26,7 +26,7 @@ export function drawExploredMinimap(ctx, run, nowMs) {
       const px = originX + x * cell;
       const py = originY + y * cell;
       if (!explored.has(cellKey(x, y))) {
-        ctx.fillStyle = (x + y) % 2 === 0 ? "#0d2229" : "#0b1e24";
+        ctx.fillStyle = (x + y) % 2 === 0 ? "#173a45" : "#14333d";
         ctx.fillRect(px, py, cell, cell);
         continue;
       }
@@ -34,7 +34,7 @@ export function drawExploredMinimap(ctx, run, nowMs) {
       ctx.fillRect(px, py, cell, cell);
       const mazeCell = maze.cells[y * maze.cols + x];
       ctx.strokeStyle = "#37503c";
-      ctx.lineWidth = Math.max(1.4, cell * 0.22);
+      ctx.lineWidth = Math.max(1.8, cell * 0.3);
       ctx.beginPath();
       if (mazeCell.walls[0]) { ctx.moveTo(px, py); ctx.lineTo(px + cell, py); }
       if (mazeCell.walls[1]) { ctx.moveTo(px + cell, py); ctx.lineTo(px + cell, py + cell); }
@@ -74,7 +74,7 @@ export function drawExploredMinimap(ctx, run, nowMs) {
     if (explored.has(cellKey(padCell.x, padCell.y))) dot(padCell.x, padCell.y, "#c084fc", 0.32);
   }
   if (explored.has(cellKey(exit.x, exit.y))) {
-    dot(exit.x, exit.y, "#ffd166", 0.42);
+    dot(exit.x, exit.y, "#ffd166", 0.52);
     ctx.fillStyle = "#5b3405";
     ctx.font = "900 " + Math.max(8, cell * 0.55) + "px system-ui, sans-serif";
     ctx.textAlign = "center";
@@ -84,7 +84,7 @@ export function drawExploredMinimap(ctx, run, nowMs) {
   for (const moth of run.moths || []) {
     if (explored.has(cellKey(moth.cellX, moth.cellY))) dot(moth.drawX, moth.drawY, "#a855f7", 0.36);
   }
-  const pulse = 0.34 + 0.1 * Math.sin(nowMs / 220);
+  const pulse = 0.42 + 0.1 * Math.sin(nowMs / 220);
   ctx.save();
   ctx.shadowColor = "#38bdf8";
   ctx.shadowBlur = 10;
@@ -93,6 +93,6 @@ export function drawExploredMinimap(ctx, run, nowMs) {
   ctx.strokeStyle = "#e0f2fe";
   ctx.lineWidth = 2;
   ctx.beginPath();
-  ctx.arc(originX + (keeper.drawX + 0.5) * cell, originY + (keeper.drawY + 0.5) * cell, Math.max(4, cell * 0.42), 0, Math.PI * 2);
+  ctx.arc(originX + (keeper.drawX + 0.5) * cell, originY + (keeper.drawY + 0.5) * cell, Math.max(5, cell * 0.52), 0, Math.PI * 2);
   ctx.stroke();
 }
